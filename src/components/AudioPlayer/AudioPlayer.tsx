@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import WaveSurfer from "wavesurfer.js";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { useAudioStore } from "../../store/useAudioStore";
@@ -26,6 +26,7 @@ export function AudioPlayer() {
   const stProcessorRef = useRef<SoundTouchProcessor | null>(null);
   const stActiveRef = useRef(false);
   const stSampleIdRef = useRef<number | null>(null);
+  const [audioReady, setAudioReady] = useState(0);
 
   const {
     currentSample, isPlaying, volume, isLooping, duration, currentTime, seekPosition,
@@ -71,8 +72,9 @@ export function AudioPlayer() {
           // Mute native audio (bufferNode still runs for WaveSurfer time tracking)
           this.bufferNode.disconnect();
           // Sync SoundTouch position with WaveSurfer's current position
+          // Use audioContext.sampleRate since SoundTouch buffer is resampled to match it
           const currentPos = this.playedDuration * this._playbackRate;
-          const sampleRate = this.buffer?.sampleRate ?? 44100;
+          const sampleRate = this.audioContext?.sampleRate ?? 48000;
           stProcessorRef.current.seekTo(Math.floor(currentPos * sampleRate));
           stProcessorRef.current.connect(this.gainNode);
           stProcessorRef.current.play();
@@ -90,6 +92,7 @@ export function AudioPlayer() {
 
     ws.on("ready", () => {
       setDuration(ws.getDuration());
+      setAudioReady((c) => c + 1);
       // Auto-play when ready if play was requested
       if (pendingPlayRef.current) {
         pendingPlayRef.current = false;
@@ -115,6 +118,7 @@ export function AudioPlayer() {
     ws.on("seeking", (time) => setCurrentTime(time));
 
     ws.on("finish", () => {
+      if (stActiveRef.current) return; // SoundTouch onEnd handles end-of-audio
       const looping = useAudioStore.getState().isLooping;
       if (looping) {
         ws.seekTo(0);
@@ -213,7 +217,9 @@ export function AudioPlayer() {
     useAudioStore.setState({ seekPosition: null });
   }, [seekPosition]);
 
-  // Manage SoundTouch processor for independent BPM/key control
+  // Manage SoundTouch processor for independent BPM/key control.
+  // Also handles restart from beginning when BPM/key settings change.
+  // audioReady (not read directly) is a dep so this re-runs after audio decodes.
   useEffect(() => {
     const ws = wsRef.current;
     if (!ws) return;
@@ -266,33 +272,32 @@ export function AudioPlayer() {
         stProcessorRef.current.setTempo(bpmRate);
         stProcessorRef.current.setPitchSemitones(semitones);
         stActiveRef.current = true;
+
+        // Restart playback to apply SoundTouch routing via patched _play
+        if (ws.isPlaying()) {
+          try { ws.stop(); } catch { /* ignore */ }
+          try { ws.play(); } catch { /* ignore */ }
+          setIsPlaying(true);
+        }
       }
     } else {
       // Disable SoundTouch mode
+      const wasActive = stActiveRef.current;
       if (stProcessorRef.current) {
         stProcessorRef.current.pause();
         stProcessorRef.current.disconnect();
       }
       stActiveRef.current = false;
       ws.setPlaybackRate(1, false);
+
+      // Restart to re-route through native audio if SoundTouch was active
+      if (wasActive && ws.isPlaying()) {
+        try { ws.stop(); } catch { /* ignore */ }
+        try { ws.play(); } catch { /* ignore */ }
+        setIsPlaying(true);
+      }
     }
-  }, [playbackBpm, playbackBpmEnabled, playbackKey, playbackKeyEnabled, currentSample?.id]);
-
-  // Restart from the beginning when BPM/key settings change (not on sample change)
-  useEffect(() => {
-    const ws = wsRef.current;
-    const sample = currentSampleRef.current;
-    // Only act if a sample is fully loaded
-    if (!ws || !sample || loadedSampleIdRef.current !== sample.id) return;
-
-    const wasPlaying = ws.isPlaying();
-    try { ws.stop(); } catch { /* ignore */ }
-
-    if (wasPlaying) {
-      try { ws.play(); } catch { /* ignore */ }
-      setIsPlaying(true);
-    }
-  }, [playbackBpm, playbackBpmEnabled, playbackKey, playbackKeyEnabled]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [playbackBpm, playbackBpmEnabled, playbackKey, playbackKeyEnabled, currentSample?.id, audioReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Clean up SoundTouch processor when sample changes
   useEffect(() => {

@@ -334,12 +334,77 @@ function InstrumentPicker() {
   );
 }
 
-// --- Playback Key Control ---
-function PlaybackKeyControl() {
-  const { playbackKey, playbackKeyEnabled, setPlaybackKey, setPlaybackKeyEnabled } = useAudioStore();
+// --- Single-value BPM Slider for Target ---
+function TargetBpmSlider({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const draggingRef = useRef<boolean>(false);
+
+  const BPM_MIN = 40;
+  const BPM_MAX = 220;
+  const TRACK_W = 120;
+
+  const toPercent = (v: number) => ((v - BPM_MIN) / (BPM_MAX - BPM_MIN)) * 100;
+  const fromClientX = (clientX: number) => {
+    const rect = trackRef.current?.getBoundingClientRect();
+    if (!rect) return BPM_MIN;
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    return Math.round((BPM_MIN + ratio * (BPM_MAX - BPM_MIN)) / 5) * 5;
+  };
+
+  const handlePointerDown = useCallback((e: React.PointerEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    draggingRef.current = true;
+  }, []);
+
+  const handlePointerMove = useCallback((e: React.PointerEvent) => {
+    if (!draggingRef.current) return;
+    onChange(fromClientX(e.clientX));
+  }, [onChange]);
+
+  const handlePointerUp = useCallback(() => { draggingRef.current = false; }, []);
+
+  const handleTrackClick = useCallback((e: React.MouseEvent) => {
+    if (draggingRef.current) return;
+    onChange(fromClientX(e.clientX));
+  }, [onChange]);
+
+  return (
+    <div className="flex items-center gap-1.5" style={{ height: "32px" }}>
+      <BpmInput value={value} onChange={onChange} />
+      <div ref={trackRef} className="relative" style={{ width: `${TRACK_W}px`, height: "16px", cursor: "pointer" }}
+        onClick={handleTrackClick}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}>
+        {/* Track bg */}
+        <div className="absolute rounded-full" style={{ top: "6px", left: 0, right: 0, height: "4px", background: "var(--color-bg-3)" }} />
+        {/* No fill - just track bg and thumb */}
+        {/* Thumb */}
+        <div style={{
+          position: "absolute", top: "0px",
+          left: `calc(${toPercent(value)}% - 8px)`,
+          width: "16px", height: "16px", borderRadius: "50%",
+          background: "var(--color-text-0)", cursor: "grab",
+          boxShadow: "0 1px 3px rgba(0,0,0,0.4)",
+        }}
+          onPointerDown={handlePointerDown} />
+      </div>
+    </div>
+  );
+}
+
+// --- Combined Playback Target Control (BPM + Key) ---
+function PlaybackTargetControl() {
+  const {
+    playbackBpm, playbackBpmEnabled, setPlaybackBpm, setPlaybackBpmEnabled,
+    playbackKey, playbackKeyEnabled, setPlaybackKey, setPlaybackKeyEnabled,
+  } = useAudioStore();
   const [open, setOpen] = useState(false);
   const [scale, setScale] = useState<"major" | "minor">("major");
   const ref = useRef<HTMLDivElement>(null);
+
+  const isActive = playbackBpmEnabled || playbackKeyEnabled;
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -349,202 +414,133 @@ function PlaybackKeyControl() {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  // When popup closes without a key selected, revert to disabled state
-  useEffect(() => {
-    if (!open && playbackKeyEnabled && playbackKey === null) {
-      setPlaybackKeyEnabled(false);
-    }
-  }, [open]);
-
-  const handleEnable = () => {
-    setPlaybackKeyEnabled(true);
-    setOpen(true);
-  };
-
   const handleSelectKey = (key: string) => {
-    setPlaybackKey(key);
-    setOpen(false);
+    if (playbackKey === key) {
+      // Deselect
+      setPlaybackKey(null);
+      setPlaybackKeyEnabled(false);
+    } else {
+      setPlaybackKey(key);
+      setPlaybackKeyEnabled(true);
+    }
   };
 
   const handleDisable = () => {
+    setPlaybackBpmEnabled(false);
+    setPlaybackBpm(null);
     setPlaybackKeyEnabled(false);
     setPlaybackKey(null);
     setOpen(false);
   };
 
-  if (!playbackKeyEnabled) {
-    return (
-      <button onClick={handleEnable}
+  // Build button label
+  let buttonLabel = "BPM / Key";
+  if (isActive) {
+    const parts: string[] = [];
+    if (playbackBpmEnabled && playbackBpm !== null) parts.push(`${playbackBpm}BPM`);
+    if (playbackKeyEnabled && playbackKey !== null) parts.push(playbackKey);
+    if (parts.length > 0) buttonLabel = parts.join(" · ");
+  }
+
+  return (
+    <div ref={ref} className="relative flex items-center" style={{ gap: "8px" }}>
+      <span className="text-[10px] font-medium shrink-0" style={{ color: "var(--color-text-2)" }}>Target</span>
+      <button onClick={() => setOpen(!open)}
         className="flex items-center gap-1.5 rounded-full text-sm font-medium transition-all duration-100"
         style={{
           minHeight: "32px",
           padding: "4px 12px",
-          background: "var(--color-bg-2)",
-          color: "var(--color-text-2)",
-          border: "1px solid var(--color-border)",
+          background: isActive ? "var(--color-text-0)" : "var(--color-bg-2)",
+          color: isActive ? "var(--color-bg-0)" : "var(--color-text-2)",
+          border: isActive ? "1px solid var(--color-text-0)" : "1px solid var(--color-border)",
         }}>
-        Key
+        {buttonLabel}
+        <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"
+          style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.15s" }}>
+          <path d="M6 9l6 6 6-6" />
+        </svg>
       </button>
-    );
-  }
-
-  return (
-    <div ref={ref} className="relative">
-      <div className="flex items-center rounded-full"
-        style={{
-          minHeight: "32px",
-          padding: "4px 8px 4px 10px",
-          background: "var(--color-accent-dim)",
-          border: "1px solid var(--color-border)",
-          gap: "5px",
-        }}>
-        <button
-          onClick={() => setOpen(!open)}
-          className="text-[12px] font-semibold"
-          style={{ color: "var(--color-text-0)", minWidth: "28px" }}>
-          {playbackKey ?? "—"}
-        </button>
-        <button
-          onClick={handleDisable}
-          className="flex items-center justify-center w-4 h-4 rounded-full"
-          style={{ background: "var(--color-bg-3)", color: "var(--color-text-2)" }}>
-          <svg width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-            <path d="M18 6L6 18M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
 
       {open && (
         <div className="absolute top-full right-0 mt-1 p-3 rounded-xl z-50 shadow-xl"
-          style={{ background: "var(--color-bg-1)", border: "1px solid var(--color-border)", minWidth: "220px" }}>
-          <div className="flex gap-1 mb-2 p-0.5 rounded-lg" style={{ background: "var(--color-bg-2)" }}>
-            {(["major", "minor"] as const).map((s) => (
-              <button key={s} onClick={() => setScale(s)}
-                className="flex-1 py-1 text-[10px] font-medium rounded-md transition-all duration-100"
+          style={{ background: "var(--color-bg-1)", border: "1px solid var(--color-border)", minWidth: "260px" }}>
+
+          {/* BPM section */}
+          <div className="mb-3">
+            <div className="flex items-center justify-between mb-1.5">
+              <div className="text-[10px] font-medium" style={{ color: "var(--color-text-2)" }}>BPM</div>
+              <button
+                onClick={() => {
+                  if (playbackBpmEnabled) {
+                    setPlaybackBpmEnabled(false);
+                    setPlaybackBpm(null);
+                  } else {
+                    setPlaybackBpmEnabled(true);
+                    if (playbackBpm === null) setPlaybackBpm(120);
+                  }
+                }}
+                className="text-[10px] rounded px-1.5 py-0.5"
                 style={{
-                  background: scale === s ? "var(--color-bg-3)" : "transparent",
-                  color: scale === s ? "var(--color-text-0)" : "var(--color-text-2)",
+                  background: playbackBpmEnabled ? "var(--color-text-0)" : "var(--color-bg-3)",
+                  color: playbackBpmEnabled ? "var(--color-bg-0)" : "var(--color-text-2)",
                 }}>
-                {s === "major" ? "Major" : "Minor"}
+                {playbackBpmEnabled ? "ON" : "OFF"}
               </button>
-            ))}
+            </div>
+            <TargetBpmSlider value={playbackBpm ?? 120} onChange={(v) => {
+              setPlaybackBpm(v);
+              if (!playbackBpmEnabled) setPlaybackBpmEnabled(true);
+            }} />
           </div>
-          <div className="grid grid-cols-4 gap-1">
-            {NOTE_NAMES.map((note) => {
-              const key = scale === "minor" ? `${note}m` : note;
-              const active = playbackKey === key;
-              return (
-                <button key={key} onClick={() => handleSelectKey(key)}
-                  className="py-1.5 rounded-lg text-[11px] font-medium transition-all duration-100"
+
+          {/* Divider */}
+          <div className="mb-3" style={{ height: "1px", background: "var(--color-border)" }} />
+
+          {/* Key section */}
+          <div>
+            <div className="text-[10px] font-medium mb-1.5" style={{ color: "var(--color-text-2)" }}>Key</div>
+            {/* Scale toggle */}
+            <div className="flex gap-1 mb-2 p-0.5 rounded-lg" style={{ background: "var(--color-bg-2)" }}>
+              {(["major", "minor"] as const).map((s) => (
+                <button key={s} onClick={() => setScale(s)}
+                  className="flex-1 py-1 text-[10px] font-medium rounded-md transition-all duration-100"
                   style={{
-                    background: active ? "var(--color-text-0)" : "var(--color-bg-2)",
-                    color: active ? "var(--color-bg-0)" : "var(--color-text-2)",
+                    background: scale === s ? "var(--color-bg-3)" : "transparent",
+                    color: scale === s ? "var(--color-text-0)" : "var(--color-text-2)",
                   }}>
-                  {key}
+                  {s === "major" ? "Major" : "Minor"}
                 </button>
-              );
-            })}
+              ))}
+            </div>
+            {/* Note grid */}
+            <div className="grid grid-cols-4 gap-1">
+              {NOTE_NAMES.map((note) => {
+                const key = scale === "minor" ? `${note}m` : note;
+                const active = playbackKey === key;
+                return (
+                  <button key={key} onClick={() => handleSelectKey(key)}
+                    className="py-1.5 rounded-lg text-[11px] font-medium transition-all duration-100"
+                    style={{
+                      background: active ? "var(--color-text-0)" : "var(--color-bg-2)",
+                      color: active ? "var(--color-bg-0)" : "var(--color-text-2)",
+                    }}>
+                    {key}
+                  </button>
+                );
+              })}
+            </div>
           </div>
+
+          {/* Clear button */}
+          {isActive && (
+            <button onClick={handleDisable}
+              className="w-full mt-3 py-1 text-[10px] rounded-lg"
+              style={{ color: "var(--color-text-2)", background: "var(--color-bg-2)" }}>
+              Clear
+            </button>
+          )}
         </div>
       )}
-    </div>
-  );
-}
-
-// --- Playback BPM Control ---
-function PlaybackBpmControl() {
-  const { playbackBpm, playbackBpmEnabled, setPlaybackBpm, setPlaybackBpmEnabled } = useAudioStore();
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(String(playbackBpm ?? 120));
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (playbackBpm !== null) setDraft(String(playbackBpm));
-  }, [playbackBpm]);
-
-  useEffect(() => {
-    if (editing) inputRef.current?.select();
-  }, [editing]);
-
-  const commit = () => {
-    setEditing(false);
-    const normalized = draft.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
-    const n = Math.round(Number(normalized));
-    if (!isNaN(n) && n >= 40 && n <= 220) {
-      setPlaybackBpm(n);
-    } else {
-      setDraft(String(playbackBpm ?? 120));
-    }
-  };
-
-  const handleEnable = () => {
-    setPlaybackBpmEnabled(true);
-    if (playbackBpm === null) setPlaybackBpm(120);
-  };
-
-  if (!playbackBpmEnabled) {
-    return (
-      <button onClick={handleEnable}
-        className="flex items-center gap-1.5 rounded-full text-sm font-medium transition-all duration-100"
-        style={{
-          minHeight: "32px",
-          padding: "4px 12px",
-          background: "var(--color-bg-2)",
-          color: "var(--color-text-2)",
-          border: "1px solid var(--color-border)",
-        }}>
-        BPM
-      </button>
-    );
-  }
-
-  return (
-    <div className="flex items-center rounded-full"
-      style={{
-        minHeight: "32px",
-        padding: "4px 8px 4px 10px",
-        background: "var(--color-accent-dim)",
-        border: "1px solid var(--color-border)",
-        gap: "5px",
-      }}>
-      {editing ? (
-        <input
-          ref={inputRef}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={commit}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") commit();
-            if (e.key === "Escape") { setEditing(false); setDraft(String(playbackBpm ?? 120)); }
-          }}
-          className="text-[12px] tabular-nums text-center outline-none rounded"
-          style={{
-            width: "34px",
-            padding: "1px 2px",
-            background: "var(--color-bg-3)",
-            color: "var(--color-text-0)",
-            border: "1px solid var(--color-border)",
-            WebkitUserSelect: "text",
-            userSelect: "text" as never,
-          }}
-        />
-      ) : (
-        <button
-          onClick={() => setEditing(true)}
-          className="text-[12px] tabular-nums font-semibold cursor-text"
-          style={{ color: "var(--color-text-0)", minWidth: "34px" }}>
-          {playbackBpm}
-        </button>
-      )}
-      <span className="text-[11px]" style={{ color: "var(--color-text-2)" }}>BPM</span>
-      <button
-        onClick={() => setPlaybackBpmEnabled(false)}
-        className="flex items-center justify-center w-4 h-4 rounded-full"
-        style={{ background: "var(--color-bg-3)", color: "var(--color-text-2)" }}>
-        <svg width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-          <path d="M18 6L6 18M6 6l12 12" />
-        </svg>
-      </button>
     </div>
   );
 }
@@ -654,11 +650,7 @@ export function FilterBar() {
 
       {/* === Target section (right) === */}
       <div className="w-px h-5 shrink-0" style={{ background: "var(--color-border)" }} />
-      <div className="flex items-center shrink-0" style={{ gap: "8px" }}>
-        <span className="text-[10px] font-medium shrink-0" style={{ color: "var(--color-text-2)" }}>Target</span>
-        <PlaybackBpmControl />
-        <PlaybackKeyControl />
-      </div>
+      <PlaybackTargetControl />
     </div>
   );
 }

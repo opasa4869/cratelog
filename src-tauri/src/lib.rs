@@ -38,6 +38,7 @@ pub fn run() {
                 .expect("Failed to initialize database");
 
             app.manage(DbState(Mutex::new(conn)));
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

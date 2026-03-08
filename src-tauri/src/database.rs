@@ -62,6 +62,31 @@ pub fn init_db(conn: &Connection) -> Result<()> {
         ")?;
     }
 
+    // Migration: lowercase all tag values and normalize singular/plural
+    conn.execute_batch("
+        UPDATE tags SET value = LOWER(value) WHERE value != LOWER(value);
+    ")?;
+    // Normalize singular → plural aliases
+    let aliases: &[(&str, &str)] = &[
+        ("kick", "kicks"), ("snare", "snares"), ("hat", "hats"), ("hi-hat", "hats"),
+        ("clap", "claps"), ("tom", "toms"), ("cymbal", "cymbals"),
+        ("cowbell", "cowbells"), ("shaker", "shakers"), ("bongo", "bongos"),
+        ("bell", "bells"), ("timbale", "timbales"),
+        ("lead", "leads"), ("pad", "pads"), ("stab", "stabs"), ("chord", "chords"),
+        ("pluck", "plucks"), ("riff", "riffs"),
+        ("riser", "risers"), ("downer", "downers"), ("sweep", "sweeps"),
+        ("impact", "impacts"), ("atmosphere", "atmospheres"), ("texture", "textures"),
+        ("chop", "chops"), ("phrase", "phrases"), ("groove", "grooves"),
+        ("fill", "fills"), ("break", "breaks"), ("string", "strings"),
+        ("sub bass", "sub"),
+    ];
+    for (from, to) in aliases {
+        conn.execute(
+            "UPDATE tags SET value = ?1 WHERE value = ?2",
+            params![to, from],
+        )?;
+    }
+
     Ok(())
 }
 

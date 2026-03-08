@@ -6,6 +6,7 @@ import {
   ambiguousTags,
   instrumentTagParents,
   genreTagParents,
+  normalizeTag,
 } from "../../constants/tags";
 import type { Sample } from "../../types";
 
@@ -81,8 +82,9 @@ export function TagModal({
   );
 
   const addCustomTag = useCallback(() => {
-    const tag = customInput.trim();
-    if (!tag) return;
+    const raw = customInput.trim();
+    if (!raw) return;
+    const tag = normalizeTag(raw);
     setSelected((prev) => {
       if (prev.custom.includes(tag)) return prev;
       return { ...prev, custom: [...prev.custom, tag] };

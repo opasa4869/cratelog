@@ -1,29 +1,68 @@
 import { SoundTouch, SimpleFilter, WebAudioBufferSource } from "soundtouchjs";
 
 /**
+ * Resample an AudioBuffer to the target sample rate using OfflineAudioContext.
+ */
+async function resampleBuffer(
+  buffer: AudioBuffer,
+  targetRate: number,
+): Promise<AudioBuffer> {
+  if (buffer.sampleRate === targetRate) return buffer;
+
+  const duration = buffer.length / buffer.sampleRate;
+  const targetLength = Math.ceil(duration * targetRate);
+  const offlineCtx = new OfflineAudioContext(
+    buffer.numberOfChannels,
+    targetLength,
+    targetRate,
+  );
+  const source = offlineCtx.createBufferSource();
+  source.buffer = buffer;
+  source.connect(offlineCtx.destination);
+  source.start(0);
+  return offlineCtx.startRendering();
+}
+
+/**
  * Real-time audio processor using SoundTouch.js for independent
  * tempo (BPM) and pitch (key) control via ScriptProcessorNode.
  */
 export class SoundTouchProcessor {
   private soundtouch: SoundTouch;
-  private source: WebAudioBufferSource;
-  private filter: SimpleFilter;
+  private source!: WebAudioBufferSource;
+  private filter!: SimpleFilter;
   private scriptNode: ScriptProcessorNode;
   private playing = false;
   private ended = false;
   private samples: Float32Array;
+  private ready = false;
 
   onEnd?: () => void;
 
   constructor(audioBuffer: AudioBuffer, audioContext: AudioContext) {
-    this.source = new WebAudioBufferSource(audioBuffer);
     this.soundtouch = new SoundTouch();
-    this.filter = new SimpleFilter(this.source, this.soundtouch);
 
     const bufferSize = 4096;
     this.samples = new Float32Array(bufferSize * 2);
     this.scriptNode = audioContext.createScriptProcessor(bufferSize, 0, 2);
     this.scriptNode.onaudioprocess = this.process.bind(this);
+
+    // Resample if needed, then initialize SoundTouch source
+    resampleBuffer(audioBuffer, audioContext.sampleRate).then((resampled) => {
+      console.log(
+        "[SoundTouch] Resampled:",
+        audioBuffer.sampleRate,
+        "→",
+        resampled.sampleRate,
+        "| length:",
+        audioBuffer.length,
+        "→",
+        resampled.length,
+      );
+      this.source = new WebAudioBufferSource(resampled);
+      this.filter = new SimpleFilter(this.source, this.soundtouch);
+      this.ready = true;
+    });
   }
 
   private process(e: AudioProcessingEvent) {
@@ -31,7 +70,7 @@ export class SoundTouchProcessor {
     const right = e.outputBuffer.getChannelData(1);
     const bufferSize = e.outputBuffer.length;
 
-    if (!this.playing || this.ended) {
+    if (!this.playing || this.ended || !this.ready) {
       left.fill(0);
       right.fill(0);
       return;
@@ -74,6 +113,7 @@ export class SoundTouchProcessor {
 
   /** Reset source position (in frames) and flush internal buffers. */
   seekTo(positionInFrames: number) {
+    if (!this.ready) return;
     this.filter.sourcePosition = Math.max(0, positionInFrames);
     this.ended = false;
   }

@@ -16,64 +16,67 @@ static LOOP_FOLDER_REGEX: Lazy<Regex> = Lazy::new(|| {
 
 const INSTRUMENT_KEYWORDS: &[(&str, &str)] = &[
     // Drums / Percussion
-    ("drum", "Drums"), ("drums", "Drums"),
-    ("kick", "Kick"), ("kicks", "Kick"), ("bd", "Kick"), ("bass drum", "Kick"),
-    ("snare", "Snare"), ("snares", "Snare"), ("sd", "Snare"),
-    ("hihat", "Hi-Hat"), ("hi-hat", "Hi-Hat"), ("hihats", "Hi-Hat"), ("hi-hats", "Hi-Hat"), ("hh", "Hi-Hat"), ("hat", "Hi-Hat"), ("hats", "Hi-Hat"),
-    ("clap", "Clap"), ("claps", "Clap"), ("clp", "Clap"),
-    ("rim", "Rimshot"), ("rimshot", "Rimshot"),
-    ("cymbal", "Cymbal"), ("cym", "Cymbal"), ("crash", "Crash"), ("ride", "Ride"),
-    ("tom", "Tom"), ("perc", "Percussion"), ("percussion", "Percussion"),
-    ("clave", "Clave"), ("cowbell", "Cowbell"), ("shaker", "Shaker"),
-    ("tambourine", "Tambourine"), ("bongo", "Bongo"), ("conga", "Conga"),
+    ("drum", "drums"), ("drums", "drums"),
+    ("kick", "kicks"), ("kicks", "kicks"), ("bd", "kicks"), ("bass drum", "kicks"),
+    ("snare", "snares"), ("snares", "snares"), ("sd", "snares"),
+    ("hihat", "hats"), ("hi-hat", "hats"), ("hihats", "hats"), ("hi-hats", "hats"), ("hh", "hats"), ("hat", "hats"), ("hats", "hats"),
+    ("clap", "claps"), ("claps", "claps"), ("clp", "claps"),
+    ("rim", "rimshot"), ("rimshot", "rimshot"),
+    ("cymbal", "cymbals"), ("cymbals", "cymbals"), ("cym", "cymbals"), ("crash", "crash"), ("ride", "ride"),
+    ("tom", "toms"), ("toms", "toms"), ("perc", "percussion"), ("percussion", "percussion"),
+    ("clave", "clave"), ("cowbell", "cowbells"), ("cowbells", "cowbells"), ("shaker", "shakers"), ("shakers", "shakers"),
+    ("tambourine", "tambourine"), ("bongo", "bongos"), ("bongos", "bongos"), ("conga", "conga"),
     // Bass
-    ("bass", "Bass"), ("sub", "Sub Bass"), ("808", "808"),
+    ("bass", "bass"), ("sub", "sub"), ("808", "808"),
     // Synth / Keys
-    ("synth", "Synth"), ("synths", "Synth"), ("pad", "Pad"), ("pads", "Pad"), ("lead", "Lead"), ("leads", "Lead"), ("arp", "Arp"),
-    ("pluck", "Pluck"), ("keys", "Keys"), ("piano", "Piano"), ("ep", "Electric Piano"),
-    ("organ", "Organ"), ("wurli", "Wurlitzer"), ("rhodes", "Rhodes"),
-    ("stab", "Stab"),
+    ("synth", "synth"), ("synths", "synth"), ("pad", "pads"), ("pads", "pads"), ("lead", "leads"), ("leads", "leads"), ("arp", "arp"),
+    ("pluck", "plucks"), ("plucks", "plucks"), ("keys", "keys"), ("piano", "piano"), ("ep", "electric piano"),
+    ("organ", "organ"), ("wurli", "wurlitzer"), ("rhodes", "rhodes"),
+    ("stab", "stabs"), ("stabs", "stabs"),
+    ("chord", "chords"), ("chords", "chords"),
+    ("riff", "riffs"), ("riffs", "riffs"),
     // Guitar / Strings
-    ("guitar", "Guitar"), ("gtr", "Guitar"), ("strings", "Strings"),
-    ("violin", "Violin"), ("cello", "Cello"), ("viola", "Viola"),
+    ("guitar", "guitar"), ("gtr", "guitar"), ("strings", "strings"), ("string", "strings"),
+    ("violin", "violin"), ("cello", "cello"), ("viola", "viola"),
     // Brass / Wind
-    ("brass", "Brass"), ("horn", "Horn"), ("trumpet", "Trumpet"),
-    ("sax", "Saxophone"), ("flute", "Flute"),
+    ("brass", "brass"), ("horn", "horn"), ("trumpet", "trumpet"),
+    ("sax", "saxophone"), ("flute", "flute"),
     // Vocal
-    ("vocal", "Vocals"), ("vocals", "Vocals"), ("vox", "Vocals"), ("choir", "Choir"), ("chant", "Chant"),
+    ("vocal", "vocals"), ("vocals", "vocals"), ("vox", "vocals"), ("choir", "choir"), ("chant", "chant"),
     // FX
-    ("fx", "FX"), ("riser", "Riser"), ("risers", "Riser"), ("impact", "Impact"), ("impacts", "Impact"), ("foley", "Foley"),
-    ("atmosphere", "Atmosphere"), ("atmo", "Atmosphere"), ("texture", "Texture"),
+    ("fx", "fx"), ("riser", "risers"), ("risers", "risers"), ("impact", "impacts"), ("impacts", "impacts"), ("foley", "foley"),
+    ("atmosphere", "atmospheres"), ("atmospheres", "atmospheres"), ("atmo", "atmospheres"), ("texture", "textures"), ("textures", "textures"),
+    ("noise", "noise"), ("sweep", "sweeps"), ("sweeps", "sweeps"),
 ];
 
 const GENRE_KEYWORDS: &[(&str, &str)] = &[
-    ("trap", "Trap"),
-    ("house", "House"),
-    ("techno", "Techno"),
-    ("trance", "Trance"),
-    ("dubstep", "Dubstep"),
-    ("drum and bass", "Drum & Bass"), ("dnb", "Drum & Bass"), ("d&b", "Drum & Bass"),
-    ("hip hop", "Hip-Hop"), ("hiphop", "Hip-Hop"), ("hip-hop", "Hip-Hop"),
-    ("rnb", "R&B"), ("r&b", "R&B"),
-    ("jazz", "Jazz"),
-    ("funk", "Funk"),
-    ("soul", "Soul"),
-    ("reggae", "Reggae"),
-    ("afrobeat", "Afrobeat"), ("afro", "Afrobeat"),
-    ("latin", "Latin"),
-    ("pop", "Pop"),
-    ("rock", "Rock"),
-    ("metal", "Metal"),
-    ("ambient", "Ambient"),
-    ("cinematic", "Cinematic"),
-    ("lo-fi", "Lo-Fi"), ("lofi", "Lo-Fi"),
-    ("future bass", "Future Bass"),
-    ("garage", "Garage"),
-    ("uk garage", "UK Garage"),
-    ("drill", "Drill"),
-    ("phonk", "Phonk"),
-    ("edm", "EDM"),
-    ("dance", "Dance"),
+    ("trap", "trap"),
+    ("house", "house"),
+    ("techno", "techno"),
+    ("trance", "trance"),
+    ("dubstep", "dubstep"),
+    ("drum and bass", "drum & bass"), ("dnb", "drum & bass"), ("d&b", "drum & bass"),
+    ("hip hop", "hip-hop"), ("hiphop", "hip-hop"), ("hip-hop", "hip-hop"),
+    ("rnb", "r&b"), ("r&b", "r&b"),
+    ("jazz", "jazz"),
+    ("funk", "funk"),
+    ("soul", "soul"),
+    ("reggae", "reggae"),
+    ("afrobeat", "afrobeat"), ("afro", "afrobeat"),
+    ("latin", "latin"),
+    ("pop", "pop"),
+    ("rock", "rock"),
+    ("metal", "metal"),
+    ("ambient", "ambient"),
+    ("cinematic", "cinematic"),
+    ("lo-fi", "lo-fi"), ("lofi", "lo-fi"),
+    ("future bass", "future bass"),
+    ("garage", "garage"),
+    ("uk garage", "uk garage"),
+    ("drill", "drill"),
+    ("phonk", "phonk"),
+    ("edm", "edm"),
+    ("dance", "dance"),
 ];
 
 fn is_valid_musical_key(s: &str) -> bool {
@@ -379,8 +382,8 @@ mod tests {
     #[test]
     fn test_parse_path_components_instruments_genres() {
         let t = parse_path_components("/samples/80s analog synths/audio/one_shots/lofi/phrases/sample.wav");
-        assert!(t.instruments.contains(&"Synth".to_string()));
-        assert!(t.genres.contains(&"Lo-Fi".to_string()));
+        assert!(t.instruments.contains(&"synth".to_string()));
+        assert!(t.genres.contains(&"lo-fi".to_string()));
         assert_eq!(t.sample_type, Some("oneshot".to_string()));
     }
 
@@ -406,10 +409,10 @@ mod tests {
     #[test]
     fn test_drum_tag_from_filename() {
         let t = parse_filename("Drum_Loop_120.wav");
-        assert!(t.instruments.contains(&"Drums".to_string()), "should tag 'Drums' when filename contains 'Drum'");
+        assert!(t.instruments.contains(&"drums".to_string()), "should tag 'drums' when filename contains 'Drum'");
 
         let t = parse_filename("Drums_120_Am.wav");
-        assert!(t.instruments.contains(&"Drums".to_string()), "should tag 'Drums' when filename contains 'Drums'");
+        assert!(t.instruments.contains(&"drums".to_string()), "should tag 'drums' when filename contains 'Drums'");
     }
 
     #[test]

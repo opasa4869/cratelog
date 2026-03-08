@@ -4,33 +4,40 @@ export interface TagCategory {
 }
 
 export const INSTRUMENT_CATEGORIES: TagCategory[] = [
-  { name: "Drums", tags: ["Kicks", "Snares", "Hats", "Open Hat", "Closed Hat", "Claps", "Toms", "Cymbals", "Breaks", "Fills", "Acoustic", "808"] },
-  { name: "Vocals", tags: ["Female Vocals", "Male Vocals", "Vocal FX", "Spoken Word", "Vocoder", "Vocal Phrases", "Screams", "Vocal Shouts", "Whisper Vocals", "Dialogue"] },
-  { name: "Percussion", tags: ["Shakers", "Conga", "Grooves", "Tambourine", "Bongos", "Cowbells", "Woodblock", "Bells", "Djembe", "Timbales", "Vibraphone"] },
-  { name: "Synth", tags: ["Bass", "Leads", "Pads", "Arp", "Stabs", "Chords", "Plucks", "Analog", "FX", "Synth Melody"] },
-  { name: "Brass and Woodwinds", tags: ["Saxophone", "Trumpet", "Trombone", "Flute", "Ensemble", "Synth", "Riffs", "Stabs", "Pads", "Harmonica", "Chords"] },
-  { name: "Keys", tags: ["Piano", "Electric Piano", "Wurlitzer", "Organ", "Synth", "Clavinet", "Chords", "Keys Melody", "Stabs", "Classical"] },
-  { name: "Guitar", tags: ["Electric", "Acoustic", "Clean", "Distorted", "Synth", "Chords", "Leads", "Guitar Melody", "Riffs", "Rhythm"] },
-  { name: "Bass", tags: ["Synth", "Sub", "Analog", "Acoustic", "Electric", "Acid", "Saw", "Distorted", "Wobble", "Pulse"] },
-  { name: "FX", tags: ["Noise", "Risers", "Downers", "Sweeps", "Impacts", "Atmospheres", "Textures", "Reverse", "Field Recordings", "FX Vocals"] },
-  { name: "Strings", tags: ["Violin", "Cello", "Viola", "Bass", "Ensemble", "Orchestral", "Synth", "Pads", "Staccato", "Strings Melody", "Chords"] },
+  { name: "drums", tags: ["kicks", "snares", "hats", "open hat", "closed hat", "claps", "toms", "cymbals", "breaks", "fills", "acoustic", "808"] },
+  { name: "vocals", tags: ["female vocals", "male vocals", "vocal fx", "spoken word", "vocoder", "vocal phrases", "screams", "vocal shouts", "whisper vocals", "dialogue"] },
+  { name: "percussion", tags: ["shakers", "conga", "grooves", "tambourine", "bongos", "cowbells", "woodblock", "bells", "djembe", "timbales", "vibraphone"] },
+  { name: "synth", tags: ["bass", "leads", "pads", "arp", "stabs", "chords", "plucks", "analog", "fx", "synth melody"] },
+  { name: "brass and woodwinds", tags: ["saxophone", "trumpet", "trombone", "flute", "ensemble", "synth", "riffs", "stabs", "pads", "harmonica", "chords"] },
+  { name: "keys", tags: ["piano", "electric piano", "wurlitzer", "organ", "synth", "clavinet", "chords", "keys melody", "stabs", "classical"] },
+  { name: "guitar", tags: ["electric", "acoustic", "clean", "distorted", "synth", "chords", "leads", "guitar melody", "riffs", "rhythm"] },
+  { name: "bass", tags: ["synth", "sub", "analog", "acoustic", "electric", "acid", "saw", "distorted", "wobble", "pulse"] },
+  { name: "fx", tags: ["noise", "risers", "downers", "sweeps", "impacts", "atmospheres", "textures", "reverse", "field recordings", "fx vocals"] },
+  { name: "strings", tags: ["violin", "cello", "viola", "bass", "ensemble", "orchestral", "synth", "pads", "staccato", "strings melody", "chords"] },
 ];
 
 export const GENRE_CATEGORIES: TagCategory[] = [
-  { name: "Hip Hop", tags: ["Hip Hop", "Trap", "R&B", "Pluggnb", "Rage", "Drill", "UK Drill", "Lo-Fi Hip Hop", "Boom Bap", "Brazilian Funk", "Soul", "Neo Soul", "Future Soul", "Reggaeton", "Dancehall", "Jersey Club", "Moombahton", "Future Bass", "Glitch Hop"] },
-  { name: "House", tags: ["Techno", "House", "Tech House", "Deep House", "Nu Disco", "Afro House", "Amapiano", "Disco", "Electro", "Minimal Techno", "Dub Techno", "Hard Techno", "UK Garage", "Speed Garage", "Rave", "Melodic Techno", "French House", "Acid House", "Bass House", "Progressive House", "Melodic House", "Big Room House", "Hardstyle"] },
-  { name: "Dance", tags: ["Pop", "EDM", "Indie Pop", "Afropop & Afrobeats", "Hyperpop", "Synth-Pop", "K-Pop", "Bedroom Pop", "Dream Pop", "Drift Phonk", "Trap EDM", "Trance", "Psytrance", "Eurodance", "Future House", "Fidget House", "Tropical House"] },
-  { name: "Live Sounds", tags: ["Rock", "Indie Rock", "Indie Dance", "Jazz", "Blues", "Gospel", "Heavy Metal", "Funk", "Dub", "Reggae", "Afrobeat", "Folk", "Country", "Classical", "Shoegaze", "Emo", "Punk", "Post-Punk", "Bossa Nova", "Cumbia", "Salsa", "Flamenco", "Samba"] },
-  { name: "Bass Music", tags: ["Drum and Bass", "Jungle", "Jump Up DnB", "Drumstep", "Breakbeat", "Dubstep", "Tearout Dubstep", "Grime", "Leftfield Bass"] },
-  { name: "Electronic", tags: ["Downtempo", "Ambient", "Synthwave", "Chillout", "Indie Electronic", "Chillwave", "IDM", "Experimental", "Industrial", "Chiptune", "Trip Hop", "Footwork"] },
-  { name: "Global", tags: ["African", "Asian", "Brazilian", "Caribbean", "Indian", "Latin American", "Middle Eastern", "South Asian"] },
-  { name: "FX", tags: ["Cinematic", "Game Audio", "Songstarter"] },
+  { name: "hip hop", tags: ["hip hop", "trap", "r&b", "pluggnb", "rage", "drill", "uk drill", "lo-fi hip hop", "boom bap", "brazilian funk", "soul", "neo soul", "future soul", "reggaeton", "dancehall", "jersey club", "moombahton", "future bass", "glitch hop"] },
+  { name: "house", tags: ["techno", "house", "tech house", "deep house", "nu disco", "afro house", "amapiano", "disco", "electro", "minimal techno", "dub techno", "hard techno", "uk garage", "speed garage", "rave", "melodic techno", "french house", "acid house", "bass house", "progressive house", "melodic house", "big room house", "hardstyle"] },
+  { name: "dance", tags: ["pop", "edm", "indie pop", "afropop & afrobeats", "hyperpop", "synth-pop", "k-pop", "bedroom pop", "dream pop", "drift phonk", "trap edm", "trance", "psytrance", "eurodance", "future house", "fidget house", "tropical house"] },
+  { name: "live sounds", tags: ["rock", "indie rock", "indie dance", "jazz", "blues", "gospel", "heavy metal", "funk", "dub", "reggae", "afrobeat", "folk", "country", "classical", "shoegaze", "emo", "punk", "post-punk", "bossa nova", "cumbia", "salsa", "flamenco", "samba"] },
+  { name: "bass music", tags: ["drum and bass", "jungle", "jump up dnb", "drumstep", "breakbeat", "dubstep", "tearout dubstep", "grime", "leftfield bass"] },
+  { name: "electronic", tags: ["downtempo", "ambient", "synthwave", "chillout", "indie electronic", "chillwave", "idm", "experimental", "industrial", "chiptune", "trip hop", "footwork"] },
+  { name: "global", tags: ["african", "asian", "brazilian", "caribbean", "indian", "latin american", "middle eastern", "south asian"] },
+  { name: "fx", tags: ["cinematic", "game audio", "songstarter"] },
+];
+
+export const DESCRIPTOR_CATEGORIES: TagCategory[] = [
+  { name: "sound character", tags: ["dry", "wet", "organic", "layered", "pitched", "live sound"] },
+  { name: "vocal style", tags: ["acapella", "adlib", "harmony"] },
+  { name: "sample style", tags: ["chops", "phrases"] },
+  { name: "era", tags: ["70s", "80s", "90s"] },
 ];
 
 export const ambiguousTags = new Set([
-  "Bass", "Synth", "Leads", "Pads", "Stabs", "Chords",
-  "Ensemble", "Riffs", "FX", "Acoustic", "Electric",
-  "Distorted", "Analog", "Classical",
+  "bass", "synth", "leads", "pads", "stabs", "chords",
+  "ensemble", "riffs", "fx", "acoustic", "electric",
+  "distorted", "analog", "classical",
 ]);
 
 function buildTagToParentMap(categories: TagCategory[]): Map<string, string> {
@@ -53,6 +60,28 @@ function buildTagToParentMap(categories: TagCategory[]): Map<string, string> {
 
 export const instrumentTagParents = buildTagToParentMap(INSTRUMENT_CATEGORIES);
 export const genreTagParents = buildTagToParentMap(GENRE_CATEGORIES);
+
+/** Map of singular/plural variants → canonical tag form */
+const TAG_ALIASES: Record<string, string> = {
+  // singular → plural
+  kick: "kicks", snare: "snares", hat: "hats", clap: "claps",
+  tom: "toms", cymbal: "cymbals", cowbell: "cowbells", shaker: "shakers",
+  bongo: "bongos", bell: "bells", timbale: "timbales",
+  lead: "leads", pad: "pads", stab: "stabs", chord: "chords",
+  pluck: "plucks", riff: "riffs",
+  riser: "risers", downer: "downers", sweep: "sweeps",
+  impact: "impacts", atmosphere: "atmospheres", texture: "textures",
+  chop: "chops", phrase: "phrases", groove: "grooves", fill: "fills",
+  break: "breaks", string: "strings",
+  // plural → singular (where canonical is singular)
+  noises: "noise",
+};
+
+/** Normalize a tag to its canonical form (lowercase + alias resolution) */
+export function normalizeTag(tag: string): string {
+  const lower = tag.toLowerCase();
+  return TAG_ALIASES[lower] ?? lower;
+}
 
 const LOOP_KEYWORDS = ['breaks', 'fills', 'grooves', 'arp', 'bpm'];
 const ONESHOT_KEYWORDS = ['fx'];
